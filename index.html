@@ -55,7 +55,7 @@ tg.ready();tg.expand();try{tg.setHeaderColor('#ffffff');tg.setBackgroundColor('#
 let D={p:[],o:[],r:[]};try{D=JSON.parse(localStorage.gd)||D}catch(e){}
 let T='cat',F={c:'',q:'',st:'новый',sv:'',rs:'ждёт',mode:''},PER='month',sel={},form=false;
 const call=async(a,d={})=>{const r=await(await fetch(API,{method:'POST',body:JSON.stringify({a,initData:tg.initData,...d})})).json();if(!r.ok)throw new Error(r.e);return r.r};
-const rub=n=>Math.round(n).toLocaleString('ru')+' ₽',fd=i=>new Date(i).toLocaleString('ru',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+const rub=n=>Math.round(n).toLocaleString('ru')+' ₽',fd=i=>i&&!isNaN(new Date(i))?new Date(i).toLocaleString('ru',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
 const im=id=>id?`https://drive.google.com/thumbnail?id=${id}&sz=w1000`:'',today=i=>new Date(i).toDateString()===new Date().toDateString();
 const keep=()=>{try{localStorage.gd=JSON.stringify(D)}catch(e){}},val=id=>document.getElementById(id).value,me=()=>(tg.initDataUnsafe&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.first_name)||'';
 const IC={cat:'<rect x=4 y=4 width=6 height=6 rx=1 /><rect x=14 y=4 width=6 height=6 rx=1 /><rect x=4 y=14 width=6 height=6 rx=1 /><rect x=14 y=14 width=6 height=6 rx=1 />',ord:'<path d="M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8"/>',ret:'<path d="M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3"/>',prof:'<circle cx=12 cy=8 r=4 /><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'};
