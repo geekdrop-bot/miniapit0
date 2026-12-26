@@ -92,13 +92,13 @@ shell(`<button class=bk onclick="go('cat')">← Каталог</button><div styl
 <div class=chips>${r.slice(3,9).map((x,i)=>x>0?`<button onclick="pk(this,'size','${S[i]}')">${S[i]} · ${x}</button>`:'').join('')}</div>
 <label>Цена продажи</label><input class=in id=p type=number value="${r[9]}">
 <div class=chips><button class=on onclick="pk(this,'paid',true)">Оплачен</button><button onclick="pk(this,'paid',false)">Ждёт оплаты</button></div>
-${svc()}${fileIn('qr','QR-код отправления')}${fileIn('item','QR-код товара')}
+${svc()}${fileIn('qr','QR-код отправления')}
 <button id=go class=cta onclick="send()">Оформить заказ</button>`)}
 async function send(){const p=val('p');
-if(!sel.size||!p||!sel.service||!sel.qr||!sel.item)return alert('Выбери размер и пункт выдачи, укажи цену и приложи оба фото');
+if(!sel.size||!p||!sel.service||!sel.qr)return alert('Выбери размер и пункт выдачи, укажи цену и приложи фото QR-кода отправления');
 lock('go');
 try{const r=await call('order',{...sel,price:p}),pr=D.p.find(x=>x[0]===sel.id);if(pr)pr[3+S.indexOf(sel.size)]=Math.max(0,pr[3+S.indexOf(sel.size)]-1);
-D.o.unshift([r.id,new Date().toISOString(),r.name,sel.size,+p,r.qr,r.item,r.st,sel.service,'',me()]);keep();F.st=r.st;F.sv='';go('ord')}
+D.o.unshift([r.id,new Date().toISOString(),r.name,sel.size,+p,r.qr,'',r.st,sel.service,'',me(),sel.id]);keep();F.st=r.st;F.sv='';go('ord')}
 catch(e){alert(e.message);unlock('go')}}
 
 /* ЗАКАЗЫ */
@@ -111,9 +111,9 @@ shell(hero('Мои заказы','Висит: '+hang())+`<div class=tiles>${T4.m
 <h3>История заказов</h3>${L.map(o=>`<div class=ord><div onclick="odet('${o[0]}')"><b>${o[2]}</b> · ${o[3]}<br><small class=mut>${o[8]||'—'} · ${rub(o[4])} · ${fd(o[1])}</small></div>${o[7]==='новый'?`<button class=ok onclick="setSt('${o[0]}','отправлен')">✓</button>`:o[7]==='ждёт оплаты'?`<button onclick="setSt('${o[0]}','новый')">₽</button>`:`<button onclick="setSt('${o[0]}','новый')">↩</button>`}</div>`).join('')||'<p class=mut style="text-align:center;margin:26px 0">Здесь пусто. Можно выдохнуть 🚬</p>'}`)}
 async function setSt(id,s){const o=D.o.find(x=>x[0]===id),old=[o[7],o[9]];o[7]=s;o[9]=s==='отправлен'?new Date().toISOString():'';keep();render();
 try{await call('setStatus',{id,status:s})}catch(e){o[7]=old[0];o[9]=old[1];keep();render();alert(e.message)}}
-function odet(id){const o=D.o.find(x=>x[0]===id);form=true;
-shell(`<button class=bk onclick="go('ord')">← Заказы</button><h2>${o[2]} · ${o[3]}</h2><p class=mut>${o[8]||'—'} · ${rub(o[4])} · ${fd(o[1])} · ${o[7]}</p>
-<img class=qr src="${im(o[5])}" alt=""><img class=ph src="${im(o[6])}" alt=""><button class="cta r" onclick="cancelO('${o[0]}')">Заказ отменён</button>`)}
+function odet(id){const o=D.o.find(x=>x[0]===id),pr=D.p.find(x=>x[0]===o[11]),ph=(pr&&pr[10])||im(o[6]);form=true;
+shell(`<button class=bk onclick="go('ord')">← Заказы</button><h2>${o[2]} · ${o[3]}</h2>${ph?`<img class=ph src="${ph}" alt="">`:''}
+<p class=mut>${o[8]||'—'} · ${rub(o[4])} · ${fd(o[1])} · ${o[7]}</p><h3>QR-код отправления</h3><img class=qr src="${im(o[5])}" alt=""><button class="cta r" onclick="cancelO('${o[0]}')">Заказ отменён</button>`)}
 async function cancelO(id){if(!confirm('Отменить заказ? Товар вернётся в наличие.'))return;
 try{await call('cancel',{id});D.o=D.o.filter(x=>x[0]!==id);keep();go('ord');refresh()}catch(e){alert(e.message)}}
 
